@@ -32,9 +32,23 @@ jobs:
       - name: brew audit
         run: brew audit --strict --online --tap oskarizu/tap
       - name: shellcheck
-        run: shellcheck scripts/*.sh
+        run: shellcheck -x scripts/*.sh
+      # Pinned actionlint. Bumped manually (Dependabot cannot): take the version
+      # and the linux_amd64 tarball sha256 from the release checksums file.
       - name: actionlint
-        run: brew install actionlint && actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          tarball="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          dir="$(mktemp -d)"
+          curl --proto =https --tlsv1.2 --fail --silent --show-error --location \
+            --output "${dir}/${tarball}" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${tarball}"
+          echo "${ACTIONLINT_SHA256}  ${dir}/${tarball}" | sha256sum -c -
+          tar -xzf "${dir}/${tarball}" -C "${dir}" actionlint
+          "${dir}/actionlint"
 
   assets:
     name: assets
