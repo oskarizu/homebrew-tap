@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  style:
+    name: style
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # setup-homebrew installs Homebrew, then checks out this repository at
+      # GITHUB_SHA straight into the workspace and taps it as oskarizu/tap
+      # (no token is stored; the repository is public).
+      - name: Set up Homebrew and tap oskarizu/tap
+        uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+      - name: brew style
+        run: brew style oskarizu/tap
+      - name: brew audit
+        run: brew audit --strict --online --tap oskarizu/tap
+      - name: shellcheck
+        run: shellcheck scripts/*.sh
+
+  assets:
+    name: assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify release assets
+        run: scripts/verify-assets.sh Formula/git-nav.rb
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  install:
+    name: install (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-latest
+          - name: macos-intel
+            os: macos-15-intel
+          - name: linux-x86_64
+            os: ubuntu-latest
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+    steps:
+      - name: Set up Homebrew and tap oskarizu/tap
+        uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        with:
+          brew-gh-api-token: ""
+      - name: Install from the checked-out tap
+        run: brew install oskarizu/tap/git-nav
+      - name: brew test
+        run: brew test oskarizu/tap/git-nav
+      - name: Check version
+        run: git-nav --version
+      - name: Uninstall
+        run: brew uninstall oskarizu/tap/git-nav
