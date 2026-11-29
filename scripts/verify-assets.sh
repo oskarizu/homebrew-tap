@@ -28,7 +28,7 @@ die() {
   exit 1
 }
 
-# shellcheck source=/dev/null
+# shellcheck source-path=SCRIPTDIR source=render-lib.sh
 source "${script_dir}/render-lib.sh"
 
 [[ $# -eq 1 ]] || die "usage: $0 <formula-file>"
