@@ -28,11 +28,13 @@ jobs:
       - name: Set up Homebrew and tap oskarizu/tap
         uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
       - name: brew style
-        run: brew style oskarizu/tap
+        run: brew style oskarizu/tap/git-nav
       - name: brew audit
         run: brew audit --strict --online --tap oskarizu/tap
       - name: shellcheck
         run: shellcheck scripts/*.sh
+      - name: actionlint
+        run: brew install actionlint && actionlint
 
   assets:
     name: assets

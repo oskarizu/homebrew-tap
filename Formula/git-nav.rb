@@ -54,11 +54,14 @@ class GitNav < Formula
   test do
     assert_equal "git-nav #{version}", shell_output("#{bin}/git-nav --version").strip
 
-    # Real run without a terminal: the table goes to stderr, the chosen path to stdout.
+    # Real run with stderr redirected to a file: brew test gives the child a pty on
+    # stderr, which would start the TUI. Without a terminal on stderr git-nav prints
+    # the numbered list there and the chosen path on stdout.
     ENV["XDG_CONFIG_HOME"] = (testpath/"config").to_s
     system "git", "init", testpath/"root/proj"
-    output = pipe_output("#{bin}/git-nav --root #{testpath}/root", "1\n")
+    output = pipe_output("#{bin}/git-nav --root #{testpath}/root 2>#{testpath}/fallback.txt", "1\n")
     assert_match %r{/root/proj\n?\z}, output
+    assert_match "proj", (testpath/"fallback.txt").read
 
     assert_match "gnav()", shell_output("#{bin}/git-nav --init zsh")
   end
