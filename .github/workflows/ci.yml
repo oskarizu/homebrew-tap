@@ -26,7 +26,7 @@ jobs:
       # GITHUB_SHA straight into the workspace and taps it as oskarizu/tap
       # (no token is stored; the repository is public).
       - name: Set up Homebrew and tap oskarizu/tap
-        uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
       - name: brew style
         run: brew style oskarizu/tap/git-nav
       - name: brew audit
@@ -85,7 +85,7 @@ jobs:
             os: ubuntu-24.04-arm
     steps:
       - name: Set up Homebrew and tap oskarizu/tap
-        uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
         with:
           brew-gh-api-token: ""
       - name: Install from the checked-out tap
